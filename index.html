@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор Интерактивного Списка Заданий</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 12px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 18px;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .panel h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            background: #ffffff;
+            transition: border-color 0.2s;
+        }
+
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .preview-container {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        #preview {
+            width: 100%;
+            height: 500px;
+            border: none;
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        .code-output {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .code-output pre {
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #d4d4d4;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #28a745;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .copy-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: #ffffff;
+            padding: 16px 24px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .copy-notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .info-box p {
+            font-size: 14px;
+            color: #1565c0;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .info-box strong {
+            color: #0d47a1;
+        }
+
+        .divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 24px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="copy-notification" id="notification">✓ Код скопирован!</div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Генератор Списка Заданий</h1>
+            <p>Создайте интерактивный виджет для ваших презентаций Genially</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- Левая панель - Настройки -->
+            <div class="panel">
+                <h2>Настройки виджета</h2>
+
+                <div class="info-box">
+                    <p><strong>Инструкция:</strong> Настройте виджет по своему вкусу, затем нажмите "Сгенерировать код" и скопируйте его для вставки в Genially.</p>
+                </div>
+
+                <!-- Список заданий -->
+                <div class="form-group">
+                    <label for="taskList">📝 Список заданий (каждое с новой строки):</label>
+                    <textarea id="taskList" placeholder="Найди сок&#10;Найди стакан&#10;Найди подушку">Найди сок
+Найди стакан
+Найди подушку</textarea>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Настройки отображения -->
+                <div class="settings-grid">
+                    <div class="form-group">
+                        <label>Визуальная тема:</label>
+                        <select id="themeSelect">
+                            <option value="kids" selected>Детская 🎨</option>
+                            <option value="classic">Классическая 📚</option>
+                            <option value="minimal">Минимализм ✨</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Размер шрифта:</label>
+                        <select id="fontSizeSelect">
+                            <option value="small">Маленький</option>
+                            <option value="medium" selected>Средний</option>
+                            <option value="large">Большой</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Стиль отметки:</label>
+                        <select id="markStyleSelect">
+                            <option value="check">Галочка ✓</option>
+                            <option value="strikethrough">Зачёркивание</option>
+                            <option value="both" selected>Оба варианта</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-group">
+                            <input type="checkbox" id="showNumbers" checked>
+                            <span>Показать нумерацию</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-group">
+                            <input type="checkbox" id="showProgress" checked>
+                            <span>Показать прогресс-бар</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-group">
+                            <input type="checkbox" id="soundEnabled" checked>
+                            <span>Звук при клике</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="generateCode()">🚀 Сгенерировать код</button>
+                    <button class="btn btn-secondary" onclick="copyCode()">📋 Скопировать код</button>
+                </div>
+            </div>
+
+            <!-- Правая панель - Превью -->
+            <div class="panel">
+                <h2>Предварительный просмотр</h2>
+                <div class="preview-container">
+                    <div class="preview-label">Как будет выглядеть виджет:</div>
+                    <iframe id="preview"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- Панель с кодом -->
+        <div class="panel">
+            <h2>Готовый код для Genially</h2>
+            <div class="info-box">
+                <p><strong>Как использовать:</strong> Скопируйте код ниже и вставьте его в Genially через функцию "Вставить" → "Встроить содержимое" (Insert → Embed).</p>
+            </div>
+            <div class="code-output">
+                <pre id="codeOutput">// Нажмите "Сгенерировать код" для получения HTML кода</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Автообновление превью при изменении настроек
+        document.getElementById('taskList').addEventListener('input', updatePreview);
+        document.getElementById('themeSelect').addEventListener('change', updatePreview);
+        document.getElementById('fontSizeSelect').addEventListener('change', updatePreview);
+        document.getElementById('markStyleSelect').addEventListener('change', updatePreview);
+        document.getElementById('showNumbers').addEventListener('change', updatePreview);
+        document.getElementById('showProgress').addEventListener('change', updatePreview);
+        document.getElementById('soundEnabled').addEventListener('change', updatePreview);
+
+        // Функция генерации HTML кода
+        function generateWidgetHTML() {
+            const taskList = document.getElementById('taskList').value;
+            const theme = document.getElementById('themeSelect').value;
+            const fontSize = document.getElementById('fontSizeSelect').value;
+            const markStyle = document.getElementById('markStyleSelect').value;
+            const showNumbers = document.getElementById('showNumbers').checked;
+            const showProgress = document.getElementById('showProgress').checked;
+            const soundEnabled = document.getElementById('soundEnabled').checked;
+
+            const items = taskList.split('\n').filter(item => item.trim() !== '');
+            const itemsJSON = JSON.stringify(items);
+
+            return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Список Заданий</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&family=Nunito:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { min-height: 100vh; padding: 24px; display: flex; align-items: center; justify-content: center; }
+        .container { max-width: 800px; width: 100%; }
+        .header { text-align: center; margin-bottom: 24px; }
+        .header h1 { margin: 0; }
+        .progress-bar-container { border-radius: 20px; height: 24px; margin-bottom: 20px; overflow: hidden; }
+        .progress-bar { height: 100%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; justify-content: flex-end; padding: 0 12px; font-size: 12px; font-weight: 600; color: #ffffff; }
+        .main-card { overflow: hidden; }
+        .items-container { padding: 32px; }
+        .item { display: flex; align-items: center; padding: 16px 20px; margin-bottom: 12px; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .item:hover:not(.completed) { transform: translateY(-2px); }
+        .item-number { font-weight: 700; margin-right: 16px; min-width: 32px; }
+        .item-text { flex: 1; font-weight: 600; }
+        .item-check { margin-left: 12px; animation: checkPop 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+        .controls { padding: 20px 32px; display: flex; gap: 12px; flex-wrap: wrap; }
+        button { padding: 14px 24px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; }
+        .btn-reset { flex: 1; min-width: 120px; }
+        .btn-reset:hover { transform: translateY(-2px); }
+        .hidden { display: none; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes checkPop { 0% { transform: scale(0); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        .icon-rotate { width: 18px; height: 18px; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>') center/contain no-repeat; }
+        .icon-check { width: 24px; height: 24px; }
+        body.theme-kids { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-family: 'Baloo 2', cursive; }
+        body.theme-classic { background: linear-gradient(135deg, #3A6073 0%, #16222A 100%); font-family: 'Nunito', sans-serif; }
+        body.theme-minimal { background: #f5f5f5; font-family: 'DM Sans', sans-serif; }
+        .theme-kids .header h1 { font-size: 42px; font-weight: 700; color: #ffffff; text-shadow: 3px 3px 0px rgba(0,0,0,0.1); animation: bounce 2s ease-in-out infinite; }
+        .theme-kids .progress-bar-container { background: rgba(255,255,255,0.3); box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+        .theme-kids .progress-bar { background: linear-gradient(90deg, #FF6B9D, #FFC312); border-radius: 20px; }
+        .theme-kids .main-card { background: #ffffff; border-radius: 24px; box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3); border: 4px solid #ffff
