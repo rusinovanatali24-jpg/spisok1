@@ -376,7 +376,7 @@
                 <h2>Предварительный просмотр</h2>
                 <div class="preview-container">
                     <div class="preview-label">Как будет выглядеть виджет:</div>
-                    <iframe id="preview"></iframe>
+                    <iframe id="preview" sandbox="allow-scripts"></iframe>
                 </div>
             </div>
         </div>
@@ -453,4 +453,162 @@
         .theme-kids .header h1 { font-size: 42px; font-weight: 700; color: #ffffff; text-shadow: 3px 3px 0px rgba(0,0,0,0.1); animation: bounce 2s ease-in-out infinite; }
         .theme-kids .progress-bar-container { background: rgba(255,255,255,0.3); box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
         .theme-kids .progress-bar { background: linear-gradient(90deg, #FF6B9D, #FFC312); border-radius: 20px; }
-        .theme-kids .main-card { background: #ffffff; border-radius: 24px; box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3); border: 4px solid #ffff
+        .theme-kids .main-card { background: #ffffff; border-radius: 24px; box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3); border: 4px solid #ffffff; }
+        .theme-kids .item { background: #f8f9ff; border-radius: 16px; border: 3px solid #e0e7ff; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15); }
+        .theme-kids .item.completed { background: linear-gradient(135deg, #FFC312 0%, #FF6B9D 100%); border-color: #FFC312; transform: scale(0.98); }
+        .theme-kids .item:hover:not(.completed) { box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25); }
+        .theme-kids .item-number, .theme-kids .item-text { color: #2C3E50; }
+        .theme-kids .item.completed .item-number, .theme-kids .item.completed .item-text { color: #ffffff; }
+        .theme-kids .controls { border-top: 3px dashed #e0e7ff; }
+        .theme-kids .btn-reset { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #ffffff; border-radius: 12px; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3); }
+        .theme-kids .btn-reset:hover { box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4); }
+        .theme-classic .header h1 { font-size: 36px; font-weight: 700; color: #ffffff; }
+        .theme-classic .progress-bar-container { background: rgba(255,255,255,0.3); border-radius: 8px; height: 16px; }
+        .theme-classic .progress-bar { background: linear-gradient(90deg, #2C5F2D, #FFC312); border-radius: 8px; }
+        .theme-classic .main-card { background: #f8f9fa; border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); }
+        .theme-classic .item { background: #ffffff; border-radius: 8px; border: 2px solid #e9ecef; }
+        .theme-classic .item.completed { background: #97BC62; border-color: #97BC62; }
+        .theme-classic .item-number, .theme-classic .item-text { color: #1a1a1a; }
+        .theme-classic .item.completed .item-number, .theme-classic .item.completed .item-text { color: #ffffff; }
+        .theme-classic .controls { border-top: 1px solid #e9ecef; }
+        .theme-classic .btn-reset { background: #2C5F2D; color: #ffffff; border-radius: 8px; }
+        .theme-minimal .header h1 { font-size: 32px; font-weight: 700; color: #1a1a1a; }
+        .theme-minimal .progress-bar-container { background: #e0e0e0; border-radius: 4px; height: 16px; }
+        .theme-minimal .progress-bar { background: linear-gradient(90deg, #000000, #0066ff); border-radius: 4px; }
+        .theme-minimal .main-card { background: #ffffff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+        .theme-minimal .item { background: #fafafa; border-radius: 6px; border: 1px solid #e0e0e0; }
+        .theme-minimal .item.completed { background: #f0f0f0; border-color: #0066ff; }
+        .theme-minimal .item-number, .theme-minimal .item-text { color: #1a1a1a; }
+        .theme-minimal .item.completed .item-number, .theme-minimal .item.completed .item-text { color: #ffffff; }
+        .theme-minimal .controls { border-top: 1px solid #e0e0e0; }
+        .theme-minimal .btn-reset { background: #1a1a1a; color: #ffffff; border-radius: 6px; }
+        .font-small .item-text, .font-small .item-number { font-size: 16px; }
+        .font-medium .item-text, .font-medium .item-number { font-size: 20px; }
+        .font-large .item-text, .font-large .item-number { font-size: 28px; }
+        .font-small .icon-check { width: 20px; height: 20px; }
+        .font-medium .icon-check { width: 24px; height: 24px; }
+        .font-large .icon-check { width: 32px; height: 32px; }
+    </style>
+</head>
+<body class="theme-${theme} font-${fontSize}">
+    <div class="container">
+        <div class="header">
+            <h1 id="mainTitle">${theme === 'kids' ? '🎯 Список Заданий' : theme === 'classic' ? '📋 Мои Задания' : 'Checklist'}</h1>
+        </div>
+        <div class="progress-bar-container${!showProgress ? ' hidden' : ''}" id="progressContainer">
+            <div class="progress-bar" id="progressBar"><span id="progressText"></span></div>
+        </div>
+        <div class="main-card">
+            <div class="items-container" id="itemsContainer"></div>
+            <div class="controls">
+                <button class="btn-reset" onclick="resetList()">
+                    <span class="icon-rotate"></span>
+                    Сбросить
+                </button>
+            </div>
+        </div>
+    </div>
+    <script>
+        let state = { items: ${itemsJSON}, completed: [], showNumbers: ${showNumbers}, showProgress: ${showProgress}, soundEnabled: ${soundEnabled}, markStyle: '${markStyle}' };
+        function init() { renderItems(); updateProgress(); }
+        function renderItems() {
+            const container = document.getElementById('itemsContainer');
+            container.innerHTML = '';
+            state.items.forEach((item, index) => {
+                const isCompleted = state.completed.includes(index);
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'item' + (isCompleted ? ' completed' : '');
+                itemDiv.onclick = () => handleItemClick(index);
+                let html = '';
+                if (state.showNumbers) html += \`<span class="item-number">\${index + 1}.</span>\`;
+                const textDecoration = isCompleted && (state.markStyle === 'strikethrough' || state.markStyle === 'both') ? 'line-through' : 'none';
+                const opacity = isCompleted && (state.markStyle === 'strikethrough' || state.markStyle === 'both') ? '0.7' : '1';
+                html += \`<span class="item-text" style="text-decoration: \${textDecoration}; opacity: \${opacity}">\${item}</span>\`;
+                if (isCompleted && (state.markStyle === 'check' || state.markStyle === 'both')) {
+                    html += '<svg class="icon-check item-check" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                }
+                itemDiv.innerHTML = html;
+                container.appendChild(itemDiv);
+            });
+        }
+        function handleItemClick(index) {
+            if (!state.completed.includes(index)) {
+                state.completed.push(index);
+                if (state.soundEnabled) playSound();
+                renderItems();
+                updateProgress();
+            }
+        }
+        function playSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.2);
+            } catch (e) {}
+        }
+        function updateProgress() {
+            if (state.showProgress) {
+                const progressBar = document.getElementById('progressBar');
+                const progressText = document.getElementById('progressText');
+                const progress = state.items.length > 0 ? (state.completed.length / state.items.length) * 100 : 0;
+                progressBar.style.width = progress + '%';
+                progressText.textContent = progress > 15 ? \`\${state.completed.length}/\${state.items.length}\` : '';
+            }
+        }
+        function resetList() { state.completed = []; renderItems(); updateProgress(); }
+        init();
+    </script>
+</body>
+</html>`;
+        }
+
+        function generateCode() {
+            const code = generateWidgetHTML();
+            document.getElementById('codeOutput').textContent = code;
+        }
+
+        function updatePreview() {
+            const code = generateWidgetHTML();
+            const iframe = document.getElementById('preview');
+            
+            // Используем srcdoc вместо записи в contentDocument
+            iframe.srcdoc = code;
+        }
+
+        function copyCode() {
+            const code = document.getElementById('codeOutput').textContent;
+            if (code.includes('// Нажмите')) {
+                alert('Сначала нажмите "Сгенерировать код"!');
+                return;
+            }
+            
+            navigator.clipboard.writeText(code).then(() => {
+                showNotification();
+            }).catch(() => {
+                alert('Не удалось скопировать код. Попробуйте выделить и скопировать вручную.');
+            });
+        }
+
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+
+        // Инициализация превью при загрузке
+        window.addEventListener('load', function() {
+            updatePreview();
+        });
+    </script>
+</body>
+</html>
